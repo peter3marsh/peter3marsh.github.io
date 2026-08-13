@@ -1,0 +1,25 @@
+---
+interface Props {
+  name: 'menu' | 'search' | 'close' | 'calendar' | 'clock' | 'book' | 'download' | 'github' | 'linkedin' | 'mail' | 'arrow';
+  size?: number;
+}
+
+const { name, size = 24 } = Astro.props;
+const paths: Record<Props['name'], string> = {
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  search: 'm21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
+  close: 'M6 6l12 12M18 6 6 18',
+  calendar: 'M6 2v4m12-4v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z',
+  clock: 'M12 6v6l4 2m5-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H13v17h4.5a2.5 2.5 0 0 1 2.5 2V5.5Z',
+  download: 'M12 3v12m0 0 5-5m-5 5-5-5M4 19v2h16v-2',
+  github: 'M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.57 9.57 0 0 1 12 6.68a9.6 9.6 0 0 1 2.5.34c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86v2.9c0 .26.18.58.69.48A10 10 0 0 0 12 2Z',
+  linkedin: 'M6 9H3v12h3V9ZM4.5 3.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM21 14.1c0-3.62-1.93-5.3-4.5-5.3a3.9 3.9 0 0 0-3.54 1.95V9H10v12h3v-5.94c0-1.57.3-3.1 2.25-3.1 1.92 0 1.95 1.8 1.95 3.2V21H21v-6.9Z',
+  mail: 'M3 5h18v14H3V5Zm0 1 9 7 9-7',
+  arrow: 'M5 12h14m-5-5 5 5-5 5',
+};
+---
+
+<svg class={`icon icon-${name}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+  <path d={paths[name]} fill={name === 'github' || name === 'linkedin' ? 'currentColor' : 'none'} stroke="currentColor" stroke-width={name === 'github' || name === 'linkedin' ? 0 : 1.8} stroke-linecap="round" stroke-linejoin="round" />
+</svg>

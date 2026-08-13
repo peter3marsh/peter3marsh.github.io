@@ -1,0 +1,34 @@
+---
+import DarkPageLayout from '../layouts/DarkPageLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<DarkPageLayout title="Contact" description="Have a project, opportunity, or interesting idea? I’d be glad to hear from you." eyebrow="Let's talk">
+  <div class="contact-grid">
+    <div class="contact-intro">
+      <h2>Send me a message</h2>
+      <p>You can email me directly, connect on LinkedIn, or use the form. I’ll get back to you as soon as I can.</p>
+      <div class="contact-links">
+        <a href="mailto:peterbmarsh01@gmail.com"><Icon name="mail" size={21} /> peterbmarsh01@gmail.com</a>
+        <a href="https://www.linkedin.com/in/peterbmarsh/"><Icon name="linkedin" size={21} /> LinkedIn</a>
+      </div>
+    </div>
+    <form class="contact-form" method="POST" action="https://formspree.io/f/xnqkrbba">
+      <input type="hidden" name="_subject" value="New message from peterbmarsh.com" />
+      <input type="hidden" name="_next" value="https://peterbmarsh.com/contact/message-sent/" />
+      <label>
+        <span>Your name</span>
+        <input type="text" name="name" autocomplete="name" required />
+      </label>
+      <label>
+        <span>Your email</span>
+        <input type="email" name="email" autocomplete="email" required />
+      </label>
+      <label>
+        <span>Your message</span>
+        <textarea name="message" rows="7" required></textarea>
+      </label>
+      <button class="primary-button" type="submit">Send message <Icon name="arrow" size={20} /></button>
+    </form>
+  </div>
+</DarkPageLayout>

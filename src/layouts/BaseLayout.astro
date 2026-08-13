@@ -1,0 +1,128 @@
+---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import SearchOverlay from '../components/SearchOverlay.astro';
+import SiteDrawer from '../components/SiteDrawer.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  pageClass?: string;
+  hideFooter?: boolean;
+}
+
+const {
+  title,
+  description = 'Biomedical engineer and software developer working across AI, data science, and product engineering.',
+  image = '/og.png',
+  pageClass = '',
+  hideFooter = false,
+} = Astro.props;
+const pageTitle = title ? `${title} | Peter Marsh` : "Hi, I'm Peter :) Welcome to my website";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image, Astro.site);
+const posts = await getCollection('posts');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141414" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="Peter Marsh" href="/feed.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Peter Marsh" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class={pageClass}>
+    <SiteHeader />
+    <SiteDrawer />
+    <SearchOverlay posts={posts} />
+    <main id="main-content"><slot /></main>
+    {!hideFooter && <SiteFooter />}
+    <script>
+      const body = document.body;
+      const drawer = document.querySelector<HTMLElement>('.site-drawer');
+      const menuButton = document.querySelector<HTMLButtonElement>('.menu-trigger');
+      const searchButton = document.querySelector<HTMLButtonElement>('.search-trigger');
+      const searchOverlay = document.querySelector<HTMLElement>('.search-overlay');
+      const searchInput = document.querySelector<HTMLInputElement>('#site-search-input');
+      const searchResults = document.querySelector<HTMLUListElement>('.search-results');
+      const searchDataNode = document.querySelector<HTMLScriptElement>('#search-data');
+      const searchData = searchDataNode ? JSON.parse(searchDataNode.textContent || '[]') as Array<{title: string; subtitle: string; description: string; tags: string[]; url: string}> : [];
+
+      const closeOverlays = () => {
+        body.classList.remove('drawer-open', 'search-open');
+        drawer?.setAttribute('aria-hidden', 'true');
+        searchOverlay?.setAttribute('aria-hidden', 'true');
+        menuButton?.setAttribute('aria-expanded', 'false');
+        searchButton?.setAttribute('aria-expanded', 'false');
+      };
+
+      menuButton?.addEventListener('click', () => {
+        closeOverlays();
+        body.classList.add('drawer-open');
+        drawer?.setAttribute('aria-hidden', 'false');
+        menuButton.setAttribute('aria-expanded', 'true');
+      });
+
+      searchButton?.addEventListener('click', () => {
+        closeOverlays();
+        body.classList.add('search-open');
+        searchOverlay?.setAttribute('aria-hidden', 'false');
+        searchButton.setAttribute('aria-expanded', 'true');
+        window.setTimeout(() => searchInput?.focus(), 80);
+      });
+
+      document.querySelectorAll('.drawer-close, .search-close, [data-close-overlays]').forEach((element) => {
+        element.addEventListener('click', closeOverlays);
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeOverlays();
+      });
+
+      searchInput?.addEventListener('input', () => {
+        if (!searchResults) return;
+        const query = searchInput.value.trim().toLowerCase();
+        searchResults.replaceChildren();
+        if (!query) return;
+        const matches = searchData.filter((item) => [item.title, item.subtitle, item.description, ...item.tags].join(' ').toLowerCase().includes(query)).slice(0, 6);
+        if (!matches.length) {
+          const empty = document.createElement('li');
+          empty.className = 'search-empty';
+          empty.textContent = 'No matches found.';
+          searchResults.append(empty);
+          return;
+        }
+        matches.forEach((item) => {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = item.url;
+          const heading = document.createElement('strong');
+          heading.textContent = item.title;
+          const summary = document.createElement('span');
+          summary.textContent = item.subtitle || item.description;
+          link.append(heading, summary);
+          li.append(link);
+          searchResults.append(li);
+        });
+      });
+    </script>
+  </body>
+</html>

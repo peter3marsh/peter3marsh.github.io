@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const featured = posts.find((post) => post.data.featured) || posts[0];
+const remaining = posts.filter((post) => post.id !== featured.id);
+const featuredDate = featured.data.date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }).replaceAll('/', '.');
+---
+
+<BaseLayout pageClass="home-page" hideFooter={false} image={featured.data.image}>
+  <section class="home-hero" style={`--hero-image: url("${featured.data.image}")`}>
+    <div class="home-hero-pattern"></div>
+    <div class="home-hero-gradient"></div>
+    <div class="home-hero-copy">
+      <time datetime={featured.data.date.toISOString()}>{featuredDate}</time>
+      <h1>{featured.data.title}</h1>
+      <p>{featured.data.subtitle}</p>
+      <a class="hero-button" href={`/${featured.data.slug}/`}>
+        <Icon name="book" size={25} />
+        <span>Read More About Me</span>
+      </a>
+    </div>
+  </section>
+  <section class="post-grid" aria-label="More about Peter">
+    {remaining.map((post) => <PostCard post={post} />)}
+  </section>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props { posts: CollectionEntry<'posts'>[] }
+const { posts } = Astro.props;
+const searchItems = posts.map(({ data }) => ({
+  title: data.title,
+  subtitle: data.subtitle,
+  description: data.description,
+  tags: data.tags,
+  url: `/${data.slug}/`,
+}));
+const searchJson = JSON.stringify(searchItems).replaceAll('<', '\\u003c');
+---
+
+<div class="search-overlay" id="site-search" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search the site">
+  <div class="search-panel">
+    <label for="site-search-input">Search Peter's site</label>
+    <div class="search-input-row">
+      <Icon name="search" size={21} />
+      <input id="site-search-input" type="search" autocomplete="off" placeholder="Try “projects” or “travel”" />
+      <button class="icon-button search-close" type="button" aria-label="Close search"><Icon name="close" size={20} /></button>
+    </div>
+    <p class="search-hint">Start typing to search pages and topics.</p>
+    <ul class="search-results" aria-live="polite"></ul>
+  </div>
+</div>
+<script is:inline type="application/json" id="search-data" set:html={searchJson}></script>
