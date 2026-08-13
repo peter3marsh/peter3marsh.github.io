@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props { post: CollectionEntry<'posts'> }
+const { post } = Astro.props;
+const { title, description, image, optimized_image, tags, date, slug } = post.data;
+const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+---
+
+<article class="post-card">
+  <a class="post-card-image" href={`/${slug}/`} aria-label={`Read ${title}`}>
+    <img src={optimized_image || image} alt="" loading="lazy" />
+    <span class="read-badge"><Icon name="book" size={34} /></span>
+  </a>
+  <div class="post-card-copy">
+    <time datetime={date.toISOString()}>{formattedDate}</time>
+    <h2><a href={`/${slug}/`}>{title}</a></h2>
+    <p>{description}</p>
+    <div class="tag-list">
+      {tags.map((tag) => <span>#{tag}</span>)}
+    </div>
+  </div>
+</article>
