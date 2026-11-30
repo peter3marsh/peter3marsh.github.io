@@ -1,4 +1,7 @@
 ---
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/eb-garamond/400-italic.css';
+import '@fontsource/eb-garamond/600.css';
 import '../styles/global.css';
 import { getCollection } from 'astro:content';
 import SearchOverlay from '../components/SearchOverlay.astro';
@@ -32,7 +35,7 @@ const posts = await getCollection('posts');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="#0b0d18" />
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="canonical" href={canonical} />
@@ -45,13 +48,10 @@ const posts = await getCollection('posts');
     <meta property="og:image" content={socialImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{pageTitle}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet" />
   </head>
   <body class={pageClass}>
     <SiteHeader />
-    <SiteDrawer />
+    <SiteDrawer posts={posts} />
     <SearchOverlay posts={posts} />
     <main id="main-content"><slot /></main>
     {!hideFooter && <SiteFooter />}

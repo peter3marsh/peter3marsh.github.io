@@ -1,0 +1,32 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+/*
+ * Shared frame for every page you reach from the study: the tower's stone
+ * behind, the paper hand-off when arriving from an opened object, and a
+ * way back to the desk.
+ */
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  /** Text for the link back to the study. */
+  back?: string;
+}
+const { title, description, image, back = 'Back to the study' } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} image={image} pageClass="tome-page">
+  <script is:inline>
+    // Arriving from the study: start on the same sheet of paper the object
+    // opened to, then let the page settle in.
+    try {
+      if (sessionStorage.getItem('study:returning')) document.documentElement.classList.add('from-study');
+    } catch (e) {}
+  </script>
+  <div class="tome-arrival" aria-hidden="true"></div>
+  <a class="tome-close" href="/">
+    <span aria-hidden="true">←</span> {back}
+  </a>
+  <slot />
+</BaseLayout>

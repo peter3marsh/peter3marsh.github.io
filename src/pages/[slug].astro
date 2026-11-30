@@ -1,8 +1,10 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
+import { Image } from 'astro:assets';
+import StudyPageLayout from '../layouts/StudyPageLayout.astro';
+import Sigil from '../components/Sigil.astro';
+import { tomeFor } from '../data/tomes';
 
 export const getStaticPaths = (async () => {
   const posts = await getCollection('posts');
@@ -11,42 +13,100 @@ export const getStaticPaths = (async () => {
 
 const { post, posts } = Astro.props;
 const { Content } = await render(post);
-const { title, subtitle, description, image, tags, date } = post.data;
+const { title, subtitle, description, image, tags, date, slug } = post.data;
+const tome = tomeFor(slug);
 const wordCount = (post.body || '').split(/\s+/).filter(Boolean).length;
 const readMinutes = Math.max(1, Math.ceil(wordCount / 220));
 const formattedDate = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-const related = posts.filter((candidate: typeof post) => candidate.id !== post.id).sort((a: typeof post, b: typeof post) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const others = posts
+  .filter((p: typeof post) => p.id !== post.id)
+  .sort((a: typeof post, b: typeof post) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title={title} description={description} image={image} pageClass="dark-page article-page">
-  <article>
-    <header class="article-hero" style={`--hero-image: url("${image}")`}>
-      <div class="article-hero-copy">
-        <div class="article-meta">
-          <span><Icon name="calendar" size={17} /> {formattedDate}</span>
-          <span><Icon name="clock" size={17} /> {readMinutes} min read</span>
-        </div>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
-        {tags.length > 0 && <div class="article-tags">{tags.map((tag: string) => <span>#{tag}</span>)}</div>}
-      </div>
+<StudyPageLayout title={title} description={description} image={image?.src} back="Close the book">
+  <article class="tome" style={`--leather: ${tome.leather}`}>
+    <header class="tome-head">
+      <Sigil emblem={tome.emblem} size={64} class="tome-sigil" />
+      <h1>{title}</h1>
+      {subtitle && <p class="tome-subtitle">{subtitle}</p>}
+      <p class="tome-meta">
+        <time datetime={date.toISOString()}>{formattedDate}</time>
+        <span>{readMinutes} minute read</span>
+      </p>
+      <div class="tome-rule" aria-hidden="true"><span></span></div>
     </header>
-    <div class="article-layout">
-      <div class="article-content">
-        <Content />
-      </div>
-      <aside class="related-posts" aria-label="Related pages">
-        <p class="eyebrow">Explore next</p>
-        <h2>See also</h2>
-        <div class="related-list">
-          {related.map((item: typeof post) => (
-            <a href={`/${item.data.slug}/`}>
-              <img src={item.data.optimized_image || item.data.image} alt="" loading="lazy" />
-              <span>{item.data.title}</span>
-            </a>
-          ))}
-        </div>
-      </aside>
+
+    {image && (
+      <figure class="tome-plate">
+        <Image src={image} alt="" widths={[640, 960, 1400]} sizes="(max-width: 820px) 92vw, 720px" loading="eager" />
+      </figure>
+    )}
+
+    <div class="tome-body">
+      <Content />
     </div>
+
+    <footer class="tome-end">
+      <div class="tome-rule" aria-hidden="true"><span></span></div>
+      {tags.length > 0 && (
+        <p class="tome-tags">
+          Filed under {tags.join(', ')}
+        </p>
+      )}
+      <nav class="tome-shelf" aria-label="Other pages">
+        <p>More from the desk</p>
+        <ul>
+          {others.map((item: typeof post) => {
+            const t = tomeFor(item.data.slug);
+            return (
+              <li>
+                <a href={`/${item.data.slug}/`} style={`--leather: ${t.leather}`}>
+                  <Sigil emblem={t.emblem} size={26} />
+                  <span>{item.data.title}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </footer>
   </article>
-</BaseLayout>
+
+  <dialog class="tome-lightbox" aria-label="Photo">
+    <img alt="" />
+    <button type="button" aria-label="Close photo">Close</button>
+  </dialog>
+
+  <script>
+    // Click a photo in the page to see it large.
+    const dialog = document.querySelector<HTMLDialogElement>('.tome-lightbox');
+    const big = dialog?.querySelector('img');
+    // Largest candidate from a srcset, for the enlarged view.
+    const largest = (img: HTMLImageElement) => {
+      const last = img.srcset.split(',').pop()?.trim().split(' ')[0];
+      return last || img.currentSrc || img.src;
+    };
+    document.querySelectorAll<HTMLImageElement>('.tome-body img').forEach((img) => {
+      // Grid photos are roughly a third of the page wide; Markdown images
+      // default to 100vw, which would fetch far larger files than needed.
+      // Lazy images haven't started loading yet when this runs.
+      img.sizes = '(max-width: 640px) 90vw, 340px';
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      const open = () => {
+        if (!dialog || !big) return;
+        big.src = largest(img);
+        big.alt = img.alt;
+        dialog.showModal();
+      };
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+    dialog?.addEventListener('click', () => dialog.close());
+  </script>
+</StudyPageLayout>

@@ -1,5 +1,13 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
+import Sigil from './Sigil.astro';
+import { tomeFor } from '../data/tomes';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+const { posts } = Astro.props;
 
 const links = [
   { href: '/', label: 'Home' },
@@ -7,6 +15,7 @@ const links = [
   { href: '/contact/', label: 'Contact' },
   { href: '/myCV/', label: 'My CV' },
 ];
+const pages = [...posts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
 <div class="drawer-backdrop" data-close-overlays></div>
@@ -17,11 +26,30 @@ const links = [
   </div>
   <nav aria-label="Primary navigation">
     <ul>
-      {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      {links.map((link) => (
+        <li>
+          <a href={link.href}><span class="drawer-diamond" aria-hidden="true"></span>{link.label}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="drawer-section">From the desk</p>
+    <ul class="drawer-pages">
+      {pages.map((post) => {
+        const t = tomeFor(post.data.slug);
+        return (
+          <li>
+            <a href={`/${post.data.slug}/`} style={`--sigil: color-mix(in srgb, ${t.leather} 45%, #e0bc62)`}>
+              <Sigil emblem={t.emblem} size={22} />
+              {post.data.title}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </nav>
   <div class="drawer-social">
-    <a href="https://github.com/peter3marsh" aria-label="Peter Marsh on GitHub"><Icon name="github" size={23} /></a>
-    <a href="https://www.linkedin.com/in/peterbmarsh/" aria-label="Peter Marsh on LinkedIn"><Icon name="linkedin" size={23} /></a>
+    <a href="https://github.com/peter3marsh" aria-label="Peter Marsh on GitHub"><Icon name="github" size={22} /></a>
+    <a href="https://www.linkedin.com/in/peterbmarsh/" aria-label="Peter Marsh on LinkedIn"><Icon name="linkedin" size={22} /></a>
+    <a href="mailto:peterbmarsh01@gmail.com" aria-label="Email Peter Marsh"><Icon name="mail" size={22} /></a>
   </div>
 </aside>
