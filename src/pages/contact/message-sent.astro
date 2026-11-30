@@ -1,11 +1,17 @@
 ---
-import DarkPageLayout from '../../layouts/DarkPageLayout.astro';
+import StudyPageLayout from '../../layouts/StudyPageLayout.astro';
 ---
 
-<DarkPageLayout title="Message sent" description="Thanks for getting in touch." eyebrow="Thank you">
-  <div class="prose-card centered-card">
+<StudyPageLayout title="Message sent" description="Thanks for getting in touch.">
+  <header class="scrying">
+    <div class="orb is-calm" aria-hidden="true"><span></span></div>
+    <h1>Message sent</h1>
+    <p>Thanks for getting in touch.</p>
+  </header>
+
+  <article class="tome letter letter-sent" style="--leather: #4b3a8c">
     <h2>Your message is on its way.</h2>
     <p>I’ll answer as soon as I can. In the meantime, feel free to continue exploring the site.</p>
-    <a class="primary-button" href="/">Back to the home page</a>
-  </div>
-</DarkPageLayout>
+    <a class="seal-button" href="/">Back to the home page</a>
+  </article>
+</StudyPageLayout>

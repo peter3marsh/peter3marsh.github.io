@@ -2,10 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
-import '@fontsource/eb-garamond/400.css';
-import '@fontsource/eb-garamond/400-italic.css';
-import '@fontsource/eb-garamond/600.css';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import StudyPageLayout from '../layouts/StudyPageLayout.astro';
 import Sigil from '../components/Sigil.astro';
 
 export const getStaticPaths = (async () => {
@@ -36,20 +33,7 @@ const others = posts
   .sort((a: typeof post, b: typeof post) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title={title} description={description} image={image?.src} pageClass="tome-page">
-  <script is:inline>
-    // Arriving from the study: start on the same sheet of paper the book
-    // opened to, then let the page settle in.
-    try {
-      if (sessionStorage.getItem('study:returning')) document.documentElement.classList.add('from-study');
-    } catch (e) {}
-  </script>
-  <div class="tome-arrival" aria-hidden="true"></div>
-
-  <a class="tome-close" href="/">
-    <span aria-hidden="true">←</span> Close the book
-  </a>
-
+<StudyPageLayout title={title} description={description} image={image?.src} back="Close the book">
   <article class="tome" style={`--leather: ${tome.leather}`}>
     <header class="tome-head">
       <Sigil emblem={tome.emblem} size={64} class="tome-sigil" />
@@ -135,4 +119,4 @@ const others = posts
     });
     dialog?.addEventListener('click', () => dialog.close());
   </script>
-</BaseLayout>
+</StudyPageLayout>

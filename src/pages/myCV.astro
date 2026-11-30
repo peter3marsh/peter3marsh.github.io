@@ -1,18 +1,30 @@
 ---
-import DarkPageLayout from '../layouts/DarkPageLayout.astro';
-import Icon from '../components/Icon.astro';
+import StudyPageLayout from '../layouts/StudyPageLayout.astro';
+import Sigil from '../components/Sigil.astro';
+
+// The CV is the scroll on the desk, unrolled.
 ---
 
-<DarkPageLayout title="My CV" description="Education, engineering experience, projects, and technical skills." eyebrow="Experience">
-  <div class="resume-actions">
-    <p>The preview below is my current one-page resume.</p>
-    <a class="primary-button" href="/assets/Peter-Marsh-Resume.pdf" download="Peter-Marsh-Resume.pdf">
-      <Icon name="download" size={20} /> Download PDF
-    </a>
+<StudyPageLayout title="My CV" description="Education, engineering experience, projects, and technical skills." back="Roll up the scroll">
+  <div class="scroll-doc">
+    <div class="scroll-roller" aria-hidden="true"></div>
+    <div class="scroll-sheet">
+      <div class="scroll-seal" aria-hidden="true">
+        <Sigil emblem="star" size={30} />
+      </div>
+      <header class="scroll-head">
+        <h1>My CV</h1>
+        <p class="tome-subtitle">Education, engineering experience, projects, and technical skills.</p>
+        <div class="tome-rule" aria-hidden="true"><span></span></div>
+      </header>
+      <div class="scroll-actions">
+        <p>The preview below is my current one-page resume.</p>
+        <a class="seal-button" href="/assets/Peter-Marsh-Resume.pdf" download="Peter-Marsh-Resume.pdf">Download PDF</a>
+      </div>
+      <a class="scroll-resume" href="/assets/Peter-Marsh-Resume.pdf" aria-label="Open Peter Marsh's resume PDF">
+        <img src="/assets/Peter-Marsh-Resume.png" alt="Peter Marsh resume preview" width="1360" height="1760" />
+      </a>
+    </div>
+    <div class="scroll-roller" aria-hidden="true"></div>
   </div>
-  <div class="resume-frame">
-    <a href="/assets/Peter-Marsh-Resume.pdf" aria-label="Open Peter Marsh's resume PDF">
-      <img src="/assets/Peter-Marsh-Resume.png" alt="Peter Marsh resume preview" />
-    </a>
-  </div>
-</DarkPageLayout>
+</StudyPageLayout>
