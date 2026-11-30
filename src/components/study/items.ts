@@ -31,10 +31,10 @@ export interface ItemData extends ItemDesign {
 export const DESIGNS: ItemDesign[] = [
   { id: 'my-bio', kind: 'postcard', size: [0.03, 1.05, 1.5], cloth: '#f2ead8', ink: '#2b4c7e', foil: false, coverImage: 'peter' },
   // Tome leather: these colours tint a photo-scanned brown leather, so white means natural.
-  { id: 'education-work', kind: 'hardback', emblem: 'star', size: [0.95, 2.9, 2.0], cloth: '#ff8f8f', ink: '#e0bc62', foil: true },
-  { id: 'my-projects', kind: 'notebook', emblem: 'gear', size: [0.62, 2.55, 1.85], cloth: '#93c7a8', ink: '#e0bc62', foil: true },
-  { id: 'travel', kind: 'album', emblem: 'compass', size: [0.9, 2.2, 2.45], cloth: '#ffffff', ink: '#e9cf8f', foil: true, coverImage: 'travel' },
-  { id: 'my-dog', kind: 'picture', emblem: 'paw', size: [0.5, 1.8, 1.6], cloth: '#ffd58a', ink: '#f0d590', foil: true, coverImage: 'carlos' },
+  { id: 'education-work', kind: 'hardback', emblem: 'star', size: [0.85, 2.6, 1.8], cloth: '#ff8f8f', ink: '#e0bc62', foil: true },
+  { id: 'my-projects', kind: 'notebook', emblem: 'gear', size: [0.56, 2.3, 1.65], cloth: '#93c7a8', ink: '#e0bc62', foil: true },
+  { id: 'travel', kind: 'album', emblem: 'compass', size: [0.8, 2.0, 2.2], cloth: '#ffffff', ink: '#e9cf8f', foil: true, coverImage: 'travel' },
+  { id: 'my-dog', kind: 'picture', emblem: 'paw', size: [0.45, 1.6, 1.45], cloth: '#ffd58a', ink: '#f0d590', foil: true, coverImage: 'carlos' },
   { id: 'myCV', kind: 'scroll', size: [0.2, 2.0, 0.2], cloth: '#e8dcbf', ink: '#8c1c1c', foil: false },
   { id: 'contact', kind: 'crystal', size: [0.7, 0.7, 0.7], cloth: '#7f6bff', ink: '#c9bcff', foil: false },
 ];

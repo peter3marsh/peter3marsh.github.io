@@ -7,6 +7,7 @@ import { DESK_TOP, FLOOR_Y, type Spot, type StudyLayout } from './layout';
 import { Goblets } from './Models';
 import { CandleGroup } from './Candles';
 import { WallTorch } from './Torch';
+import { WizardHat } from './Hat';
 import { useSurface } from './surfaces';
 
 /* Decor only: nothing here is a link, so nothing here reacts to the pointer. */
@@ -208,62 +209,6 @@ function InkpotAndQuill({ spot }: { spot: Spot }) {
           <meshStandardMaterial color="#e9e2d0" roughness={0.9} side={THREE.DoubleSide} />
         </mesh>
       </group>
-    </group>
-  );
-}
-
-function WizardHat({ spot }: { spot: Spot }) {
-  // A cone that slumps over near the tip, built as a bent tube of rings.
-  const cone = useMemo(() => {
-    const points: THREE.Vector3[] = [];
-    for (let i = 0; i <= 12; i++) {
-      const t = i / 12;
-      const bend = Math.pow(t, 2.4) * 0.55;
-      points.push(new THREE.Vector3(bend, t * 1.45, 0));
-    }
-    const path = new THREE.CatmullRomCurve3(points);
-    const geo = new THREE.TubeGeometry(path, 40, 1, 24, false);
-    // Taper the tube from 0.55 at the brim to a point.
-    const pos = geo.attributes.position;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      const seg = Math.floor(i / 25) / 40;
-      const center = path.getPoint(seg);
-      const r = 0.55 * (1 - seg) + 0.01;
-      v.sub(center).normalize().multiplyScalar(r).add(center);
-      pos.setXYZ(i, v.x, v.y, v.z);
-    }
-    geo.computeVertexNormals();
-    return geo;
-  }, []);
-  // Borrow the leather scan's relief, softened, for a brushed-felt surface.
-  const fabric = useSurface('brown_leather', [3, 3], { color: false });
-  const felt = <meshStandardMaterial color="#34307a" roughness={0.95} normalMap={fabric.normalMap} normalScale={new THREE.Vector2(0.6, 0.6)} aoMap={fabric.aoMap} />;
-  return (
-    <group {...at(spot)}>
-      <mesh position={[0, 0.03, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.05, 1.1, 0.05, 48]} />
-        {felt}
-      </mesh>
-      <mesh geometry={cone} position={[0, 0.04, 0]} castShadow>
-        {felt}
-      </mesh>
-      <mesh position={[0, 0.14, 0]}>
-        <cylinderGeometry args={[0.53, 0.55, 0.16, 32, 1, true]} />
-        <meshStandardMaterial color="#b28a3c" metalness={0.7} roughness={0.4} side={THREE.DoubleSide} />
-      </mesh>
-      {/* a few embroidered stars */}
-      {[
-        [0.3, 0.6, 0.32],
-        [-0.25, 0.45, 0.38],
-        [0.05, 0.95, 0.27],
-      ].map(([x, y, z], i) => (
-        <mesh key={i} position={[x, y, z]} rotation={[0, Math.atan2(x, z), 0]}>
-          <circleGeometry args={[0.045, 5]} />
-          <meshBasicMaterial color={[2.2, 1.9, 1.0]} toneMapped={false} />
-        </mesh>
-      ))}
     </group>
   );
 }
