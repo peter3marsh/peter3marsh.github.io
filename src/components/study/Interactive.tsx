@@ -355,8 +355,8 @@ export function Book({ item, layout, aspect, stackHeight }: { item: ItemData; la
           <FirstPage item={item} pageW={pageW} pageH={pageH} />
         </group>
         {/* ribbon bookmark trailing from the bottom edge */}
-        <mesh position={[0, -h / 2 - 0.16, d / 2 - t - 0.3]} rotation={[0, 0, 0.05]}>
-          <boxGeometry args={[0.012, 0.42, 0.09]} />
+        <mesh position={[0, -h / 2 - 0.02, d / 2 - t - 0.3]} rotation={[0, 0, 0.05]}>
+          <boxGeometry args={[0.012, 0.2, 0.09]} />
           <meshStandardMaterial color="#7a1622" roughness={0.6} />
         </mesh>
         <RoundedBox args={[w, h, t]} radius={0.03} smoothness={3} position={[0, 0, d / 2 - t / 2]} castShadow>

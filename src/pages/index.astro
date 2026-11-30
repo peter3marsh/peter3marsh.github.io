@@ -57,7 +57,6 @@ const items: ItemData[] = DESIGNS.filter((design) => pages[design.id]).map((desi
     </ul>
   </nav>
   <button type="button" class="plain-list-toggle" data-plain-list-open>Plain list</button>
-  <a class="study-credits" href="/credits/">Credits</a>
   <StudyScene client:only="react" items={items} fonts={{ regular: fontRegular, italic: fontItalic, semibold: fontSemibold }} />
   <script>
     const root = document.documentElement;

@@ -6,8 +6,9 @@ import * as THREE from 'three';
 import { DESK_TOP, FLOOR_Y, type Spot, type StudyLayout } from './layout';
 import { Goblets } from './Models';
 import { CandleGroup } from './Candles';
-import { WallTorch } from './Torch';
-import { WizardHat } from './Hat';
+import { WallSconce } from './Sconce';
+import { WizardStaff } from './Staff';
+import { JewelledDagger } from './Dagger';
 import { useSurface } from './surfaces';
 
 /* Decor only: nothing here is a link, so nothing here reacts to the pointer. */
@@ -213,50 +214,19 @@ function InkpotAndQuill({ spot }: { spot: Spot }) {
   );
 }
 
-function Staff({ layout }: { layout: StudyLayout }) {
-  const staff = layout.decor.staff;
-  const gem = useRef<THREE.MeshBasicMaterial>(null);
-  useFrame((state) => {
-    if (gem.current) {
-      const p = 1.4 + 0.5 * Math.sin(state.clock.elapsedTime * 0.9);
-      gem.current.color.setRGB(0.5 * p, 1.1 * p, 1.6 * p);
-    }
-  });
-  if (!staff) return null;
-  const length = 7.6;
-  return (
-    <group position={[staff.x, FLOOR_Y, staff.z]} rotation={[-0.08, 0, -0.1]}>
-      <mesh position={[0, length / 2, 0]} castShadow>
-        <cylinderGeometry args={[0.08, 0.11, length, 12]} />
-        <meshStandardMaterial color="#7a5232" roughness={0.75} />
-      </mesh>
-      {/* twisted head holding a glowing stone */}
-      <mesh position={[0, length + 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.2, 0.05, 8, 24]} />
-        <meshStandardMaterial color="#4a2e18" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, length + 0.15, 0]}>
-        <octahedronGeometry args={[0.15, 0]} />
-        <meshBasicMaterial ref={gem} toneMapped={false} />
-      </mesh>
-      <pointLight position={[0, length - 0.2, 0.4]} intensity={6} distance={7} color="#7fd8ff" />
-    </group>
-  );
-}
-
 export function Props({ layout }: { layout: StudyLayout }) {
   const { decor } = layout;
   return (
     <group>
       <CandleGroup spot={decor.candles} compact={layout.compact} />
       {decor.goblets && <Goblets spot={decor.goblets} />}
-      <WallTorch layout={layout} />
+      <WallSconce layout={layout} />
       <Skull spot={decor.skull} />
       <Potions spot={decor.potions} />
       <Flute spot={decor.flute} />
       <InkpotAndQuill spot={decor.inkpot} />
-      {decor.hat && <WizardHat spot={decor.hat} />}
-      <Staff layout={layout} />
+      {decor.dagger && <JewelledDagger spot={decor.dagger} />}
+      <WizardStaff layout={layout} />
     </group>
   );
 }

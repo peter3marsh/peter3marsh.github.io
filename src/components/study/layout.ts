@@ -25,8 +25,8 @@ export interface StudyLayout {
   /** Interactive objects, keyed by item id. The postcard hangs on the wall. */
   spots: Record<string, Spot>;
   postcard: { x: number; y: number; tilt: number };
-  /** Iron wall torch on the right-hand side of the tower. */
-  torch: { x: number; y: number };
+  /** Wrought-iron candle sconce on the right-hand side of the tower. */
+  sconce: { x: number; y: number };
   decor: {
     candles: Spot;
     skull: Spot;
@@ -34,7 +34,7 @@ export interface StudyLayout {
     flute: Spot;
     inkpot: Spot;
     goblets: Spot | null;
-    hat: Spot | null;
+    dagger: Spot | null;
     staff: { x: number; z: number } | null;
   };
 }
@@ -74,15 +74,15 @@ export function computeLayout(aspect: number): StudyLayout {
       spots: {
         // Footprints checked for overlaps (including the slide-out of the
         // bottom book) against every prop below; re-check after moving things.
-        'education-work': { x: -1.9, z: 0.6, rotY: 0.12, under: true },
-        'my-projects': { x: -1.8, z: 0.55, rotY: -0.06, on: 'education-work' },
-        travel: { x: 0.65, z: 0.55, rotY: 0 },
-        'my-dog': { x: 2.6, z: 1.0, rotY: 0 },
+        'education-work': { x: -2.05, z: 0.65, rotY: 0.1, under: true },
+        'my-projects': { x: -1.95, z: 0.6, rotY: -0.06, on: 'education-work' },
+        travel: { x: 0.5, z: 0.6, rotY: 0 },
+        'my-dog': { x: 2.5, z: 1.05, rotY: 0 },
         myCV: { x: -4.5, z: 0.9, rotY: 1.2 },
         contact: { x: 2.75, z: -1.55, rotY: 0 },
       },
       postcard: { x: -3.3, y: 3.2, tilt: 0.07 },
-      torch: { x: 5.3, y: 2.35 },
+      sconce: { x: 5.3, y: 3.0 },
       decor: {
         candles: { x: -1.9, z: -1.85, rotY: 0 },
         skull: { x: -4.35, z: -1.55, rotY: 0.35 },
@@ -90,7 +90,7 @@ export function computeLayout(aspect: number): StudyLayout {
         flute: { x: 0.55, z: -1.85, rotY: 0.05 },
         inkpot: { x: -3.05, z: -2.1, rotY: 0 },
         goblets: null,
-        hat: { x: 4.45, z: 1.3, rotY: -0.5 },
+        dagger: { x: 4.3, z: 0.85, rotY: -1.15 },
         staff: { x: -5.75, z: -2.2 },
       },
     };
@@ -109,17 +109,17 @@ export function computeLayout(aspect: number): StudyLayout {
     camera: look.clone().addScaledVector(dir, dist),
     desk: { width: 6.8, depth: 6.8, centerZ: -0.2 },
     wallZ: -3.9,
-    window: { x: 0.6, bottom: 1.2, width: 2.6, height: 3.8 },
+    window: { x: 0.35, bottom: 1.2, width: 2.6, height: 3.8 },
     spots: {
-      'education-work': { x: -1.45, z: 0.6, rotY: 0.1, under: true },
+      'education-work': { x: -1.5, z: 0.6, rotY: 0.1, under: true },
       'my-projects': { x: -1.35, z: 0.55, rotY: -0.08, on: 'education-work' },
       travel: { x: 1.6, z: 0.7, rotY: -0.1, under: true },
       'my-dog': { x: 1.65, z: 0.8, rotY: 0.18, on: 'travel' },
       myCV: { x: -1.5, z: 2.75, rotY: 0.15 },
       contact: { x: 1.95, z: -1.6, rotY: 0 },
     },
-    postcard: { x: -1.6, y: 3.0, tilt: 0.07 },
-    torch: { x: 2.65, y: 2.7 },
+    postcard: { x: -2.2, y: 3.0, tilt: 0.07 },
+    sconce: { x: 2.65, y: 3.4 },
     decor: {
       candles: { x: -0.5, z: -2.6, rotY: 0 },
       skull: { x: -2.4, z: -2.5, rotY: 0.3 },
@@ -127,7 +127,7 @@ export function computeLayout(aspect: number): StudyLayout {
       flute: { x: -0.3, z: -1.25, rotY: 0.1 },
       inkpot: { x: -2.65, z: -1.1, rotY: 0 },
       goblets: null,
-      hat: null,
+      dagger: null,
       staff: { x: -3.9, z: -2.9 },
     },
   };
