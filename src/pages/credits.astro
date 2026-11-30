@@ -1,0 +1,34 @@
+---
+import DarkPageLayout from '../layouts/DarkPageLayout.astro';
+
+// Third-party art used in the 3D study on the home page.
+const assets = [
+  {
+    name: 'Old Skull',
+    author: 'Vrav',
+    source: 'https://opengameart.org/content/old-skull',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    changes: 'Textures converted to WebP and the gloss map inverted into a roughness map. The adapted files are shared under the same licence.',
+  },
+  { name: 'Brass Goblets', author: 'Poly Haven', source: 'https://polyhaven.com/a/brass_goblets', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+  { name: 'Castle Wall Slates texture', author: 'Poly Haven', source: 'https://polyhaven.com/a/castle_wall_slates', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+  { name: 'Wood Table Worn texture', author: 'Poly Haven', source: 'https://polyhaven.com/a/wood_table_worn', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+  { name: 'Dark Wooden Planks texture', author: 'Poly Haven', source: 'https://polyhaven.com/a/dark_wooden_planks', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+  { name: 'Brown Leather texture', author: 'Poly Haven', source: 'https://polyhaven.com/a/brown_leather', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+];
+---
+
+<DarkPageLayout title="Credits" description="The wizard's study on the home page uses a few pieces of art made by other people.">
+  <div class="prose-card">
+    <ul class="credits-list">
+      {assets.map((a) => (
+        <li>
+          <a href={a.source}>{a.name}</a> by {a.author}, licensed under <a href={a.licenseUrl}>{a.license}</a>.
+          {a.changes && <span> {a.changes}</span>}
+        </li>
+      ))}
+    </ul>
+    <p>Everything else in the study (the tomes, candles, torch, potions, crystal ball and the rest) is built in code for this site.</p>
+  </div>
+</DarkPageLayout>

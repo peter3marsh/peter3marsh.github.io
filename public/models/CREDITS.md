@@ -1,13 +1,14 @@
 # Third-party assets
 
-All of these are CC0 (public domain) from [Poly Haven](https://polyhaven.com),
+See also `old-skull/LICENSE.md`: the skull is **CC BY-SA 3.0** by Vrav and must stay
+credited on the site's /credits/ page.
+
+The rest are CC0 (public domain) from [Poly Haven](https://polyhaven.com),
 downloaded at 1K resolution and converted for the web (meshopt-compressed GLB,
 WebP textures). No attribution is required; this file is a courtesy record.
 
 Models (`public/models/`)
-- brass_candleholders.glb: https://polyhaven.com/a/brass_candleholders
 - brass_goblets.glb: https://polyhaven.com/a/brass_goblets
-- lantern_01.glb: https://polyhaven.com/a/Lantern_01
 
 Textures (`public/textures/`; diffuse, OpenGL normal, and ARM = AO/roughness/metal)
 - castle_wall_slates: https://polyhaven.com/a/castle_wall_slates

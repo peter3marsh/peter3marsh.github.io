@@ -235,6 +235,10 @@ img { max-width: 100%; }
 .study-index a:focus-visible, .study-index-close:focus-visible, .plain-list-toggle:focus-visible { outline: 3px solid #ffd7a3; outline-offset: 3px; }
 
 .plain-list-toggle { display: none; }
+.study-credits { display: none; }
+.study-3d .study-credits { position: fixed; left: 16px; bottom: max(24px, calc(env(safe-area-inset-bottom) + 6px)); z-index: 6; display: block; color: rgba(233, 226, 245, .55); font: 14px 'EB Garamond', Georgia, serif; text-decoration: none; }
+.study-3d .study-credits:hover, .study-3d .study-credits:focus-visible { color: #e9e2f5; text-decoration: underline; }
+.credits-list { display: grid; gap: 12px; padding-left: 20px; }
 
 /* With WebGL the list stays in the DOM for keyboards and screen readers. */
 .study-3d .study-index { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; margin: -1px; }

@@ -1,8 +1,12 @@
 import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useLoader } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import * as THREE from 'three';
 import { DESK_TOP, FLOOR_Y, type Spot, type StudyLayout } from './layout';
-import { Candelabra, Goblets, SillLantern } from './Models';
+import { Goblets } from './Models';
+import { CandleGroup } from './Candles';
+import { WallTorch } from './Torch';
 import { useSurface } from './surfaces';
 
 /* Decor only: nothing here is a link, so nothing here reacts to the pointer. */
@@ -14,166 +18,38 @@ function at(spot: Spot): { position: [number, number, number]; rotation: [number
 }
 
 /* ------------------------------------------------------------------ */
-/* Candles                                                             */
-/* ------------------------------------------------------------------ */
-
-function Flame({ seed, light = true, scale = 1 }: { seed: number; light?: boolean; scale?: number }) {
-  const flame = useRef<THREE.Mesh>(null);
-  const glow = useRef<THREE.PointLight>(null);
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    const flicker = 0.82 + 0.1 * Math.sin(t * 11 + seed) * Math.sin(t * 6.7 + seed * 3) + 0.08 * Math.sin(t * 23 + seed * 5);
-    if (flame.current) {
-      flame.current.scale.set(scale * (0.9 + flicker * 0.1), scale * flicker * 1.15, scale * (0.9 + flicker * 0.1));
-      flame.current.rotation.z = Math.sin(t * 3 + seed) * 0.06;
-    }
-    if (glow.current) glow.current.intensity = 9 * flicker * flicker;
-  });
-  return (
-    <group>
-      <mesh ref={flame} position={[0, 0.11 * scale, 0]}>
-        <sphereGeometry args={[0.06, 16, 12]} />
-        <meshBasicMaterial color={[4.2, 2.1, 0.7]} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.006, 0.006, 0.06, 6]} />
-        <meshBasicMaterial color="#1a1208" />
-      </mesh>
-      {light && <pointLight ref={glow} position={[0, 0.25, 0]} color="#ffb061" distance={7} decay={1.6} />}
-    </group>
-  );
-}
-
-function Candle({ height, radius = 0.11, seed, light = true }: { height: number; radius?: number; seed: number; light?: boolean }) {
-  // A little wax drip down one side.
-  const drip = useMemo(() => new THREE.CapsuleGeometry(radius * 0.22, height * 0.35, 4, 8), [radius, height]);
-  return (
-    <group>
-      <mesh position={[0, height / 2, 0]} castShadow>
-        <cylinderGeometry args={[radius * 0.94, radius, height, 24]} />
-        <meshStandardMaterial color="#efe3c8" roughness={0.55} emissive="#ffb766" emissiveIntensity={0.12} />
-      </mesh>
-      <mesh geometry={drip} position={[radius * 0.82, height * 0.72, 0.02]}>
-        <meshStandardMaterial color="#efe3c8" roughness={0.55} />
-      </mesh>
-      <group position={[0, height, 0]}>
-        <Flame seed={seed} light={light} />
-      </group>
-    </group>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Skull, with a candle stuck on top                                   */
+/* Skull                                                               */
 /* ------------------------------------------------------------------ */
 
 /**
- * A single sculpted cranium: a dense sphere pushed and pulled into shape,
- * with real recesses for the eye sockets and nasal cavity.
+ * "Old Skull" by Vrav (CC BY-SA 3.0, opengameart.org/content/old-skull): a
+ * low-poly mesh whose detail lives in baked normal and gloss maps.
  */
-function useCranium() {
-  return useMemo(() => {
-    const geo = new THREE.SphereGeometry(1, 96, 72);
-    const pos = geo.attributes.position;
-    const v = new THREE.Vector3();
-    const n = new THREE.Vector3();
-    const smooth = (e0: number, e1: number, x: number) => {
-      const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
-      return t * t * (3 - 2 * t);
-    };
-    const dent = (p: THREE.Vector3, cx: number, cy: number, cz: number, radius: number, depth: number) => {
-      const d = Math.hypot(p.x - cx, p.y - cy, p.z - cz);
-      return d < radius ? depth * Math.pow(1 - d / radius, 2) : 0;
-    };
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      n.copy(v);
-      // Recesses and ridges, measured on the unit sphere (+z is the face).
-      let push = 0;
-      push -= dent(n, 0.34, -0.1, 0.9, 0.3, 0.22) + dent(n, -0.34, -0.1, 0.9, 0.3, 0.22);
-      push -= dent(n, 0, -0.42, 0.92, 0.14, 0.16);
-      push += dent(n, 0.3, 0.12, 0.92, 0.22, 0.04) + dent(n, -0.3, 0.12, 0.92, 0.22, 0.04);
-      push += dent(n, 0.58, -0.36, 0.68, 0.22, 0.05) + dent(n, -0.58, -0.36, 0.68, 0.22, 0.05);
-      v.addScaledVector(n, push);
-      // Longer front to back, narrower at the temples, tapering into the upper jaw.
-      v.x *= 0.82 * (1 - 0.06 * smooth(0.55, 0.85, Math.abs(n.x)) * (1 - Math.abs(n.y)));
-      v.y *= 0.9;
-      v.z *= 1.06;
-      const face = smooth(-0.15, -0.85, n.y) * smooth(-0.2, 0.6, n.z);
-      v.x *= 1 - 0.24 * face;
-      v.z += 0.06 * face;
-      // A flat underside, where the skull would rest on the spine.
-      if (v.y < -0.66) v.y = -0.66 + (v.y + 0.66) * 0.15;
-      pos.setXYZ(i, v.x, v.y, v.z);
-    }
-    geo.computeVertexNormals();
-    return geo;
-  }, []);
-}
-
-function useJaw() {
-  return useMemo(() => {
-    // A horseshoe of bone following the line of the teeth.
-    const curve = new THREE.EllipseCurve(0, 0, 0.36, 0.42, Math.PI * 1.08, Math.PI * 1.92, false, 0);
-    const pts = curve.getPoints(32).map((p) => new THREE.Vector3(p.x, 0, -p.y));
-    const path = new THREE.CatmullRomCurve3(pts);
-    return new THREE.TubeGeometry(path, 48, 0.075, 12, false);
-  }, []);
-}
-
 function Skull({ spot }: { spot: Spot }) {
-  const cranium = useCranium();
-  const jaw = useJaw();
-  const boneProps = { color: '#e6d8b8', roughness: 0.68 } as const;
-  const hollow = <meshStandardMaterial color="#140d08" roughness={1} />;
-  const teeth = (y: number, z0: number, count: number, r: number) =>
-    Array.from({ length: count }, (_, i) => {
-      const a = Math.PI * 1.18 + (i / (count - 1)) * Math.PI * 0.64;
-      return (
-        <mesh key={`${y}-${i}`} position={[Math.cos(a) * r, y, z0 - Math.sin(a) * r * 1.1]} rotation={[0, -a - Math.PI / 2, 0]}>
-          <capsuleGeometry args={[0.022, 0.04, 3, 8]} />
-          <meshStandardMaterial color="#efe5cc" roughness={0.55} />
-        </mesh>
-      );
+  const obj = useLoader(OBJLoader, '/models/old-skull/skull.obj');
+  const [diffuse, normal, roughness] = useTexture(['/models/old-skull/skull_diffuse.webp', '/models/old-skull/skull_normal.webp', '/models/old-skull/skull_roughness.webp']);
+  const mesh = useMemo(() => {
+    diffuse.colorSpace = THREE.SRGBColorSpace;
+    const material = new THREE.MeshStandardMaterial({ map: diffuse, normalMap: normal, roughnessMap: roughness, color: new THREE.Color(1.25, 1.2, 1.12) });
+    const clone = obj.clone(true);
+    clone.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.material = material;
+      m.castShadow = true;
+      m.receiveShadow = true;
     });
+    return clone;
+  }, [obj, diffuse, normal, roughness]);
   return (
     <group {...at(spot)}>
-      <group position={[0, 0.58, 0]} scale={0.56}>
-        <mesh geometry={cranium} castShadow receiveShadow>
-          <meshStandardMaterial {...boneProps} />
-        </mesh>
-        {/* the dark depths behind the sockets and nose */}
-        {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.26, -0.09, 0.62]} scale={[1, 0.9, 0.55]}>
-            <sphereGeometry args={[0.2, 16, 12]} />
-            {hollow}
-          </mesh>
-        ))}
-        <mesh position={[0, -0.36, 0.78]} scale={[0.7, 1, 0.5]}>
-          <sphereGeometry args={[0.1, 12, 10]} />
-          {hollow}
-        </mesh>
-        {teeth(-0.6, 0.42, 10, 0.3)}
-        <group position={[0, -0.78, 0.32]}>
-          <mesh geometry={jaw} castShadow>
-            <meshStandardMaterial {...boneProps} />
-          </mesh>
-          {teeth(0.1, 0.1, 10, 0.29)}
-          {/* the jaw's back hinges, rising towards the temples */}
-          {[-1, 1].map((s) => (
-            <mesh key={s} position={[s * 0.36, 0.2, -0.3]} rotation={[0.25, 0, s * -0.1]} castShadow>
-              <capsuleGeometry args={[0.07, 0.32, 4, 10]} />
-              <meshStandardMaterial {...boneProps} />
-            </mesh>
-          ))}
-        </group>
-      </group>
-      <group position={[0.02, 1.08, -0.06]} rotation={[0.08, 0, -0.06]}>
-        <Candle height={0.45} radius={0.085} seed={7.7} />
-      </group>
+      <primitive object={mesh} scale={SKULL.scale} rotation={SKULL.rotation} position={SKULL.offset} />
     </group>
   );
 }
+
+// The model is ~6.5 units long, faces +z, and sits with its base around y = -3.2.
+const SKULL = { scale: 0.24, rotation: [0, 0, 0] as [number, number, number], offset: [0, 3.17 * 0.24, 0] as [number, number, number] };
 
 /* ------------------------------------------------------------------ */
 /* Potions                                                             */
@@ -427,9 +303,9 @@ export function Props({ layout }: { layout: StudyLayout }) {
   const { decor } = layout;
   return (
     <group>
-      <Candelabra spot={decor.candles} scale={layout.compact ? 2.8 : 3.4} />
+      <CandleGroup spot={decor.candles} compact={layout.compact} />
       {decor.goblets && <Goblets spot={decor.goblets} />}
-      <SillLantern layout={layout} />
+      <WallTorch layout={layout} />
       <Skull spot={decor.skull} />
       <Potions spot={decor.potions} />
       <Flute spot={decor.flute} />

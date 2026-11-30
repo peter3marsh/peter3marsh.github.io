@@ -25,6 +25,8 @@ export interface StudyLayout {
   /** Interactive objects, keyed by item id. The postcard hangs on the wall. */
   spots: Record<string, Spot>;
   postcard: { x: number; y: number; tilt: number };
+  /** Iron wall torch on the right-hand side of the tower. */
+  torch: { x: number; y: number };
   decor: {
     candles: Spot;
     skull: Spot;
@@ -78,13 +80,14 @@ export function computeLayout(aspect: number): StudyLayout {
         contact: { x: 3.2, z: -1.15, rotY: 0 },
       },
       postcard: { x: -3.3, y: 3.2, tilt: 0.07 },
+      torch: { x: 5.3, y: 2.35 },
       decor: {
-        candles: { x: -0.4, z: -2.05, rotY: 0 },
-        skull: { x: -4.35, z: -1.55, rotY: 0.55 },
+        candles: { x: 1.75, z: -2.0, rotY: 0.4 },
+        skull: { x: -4.45, z: -0.75, rotY: 0.35 },
         potions: { x: 4.35, z: -1.75, rotY: -0.25 },
         flute: { x: 1.05, z: -1.2, rotY: 0.12 },
         inkpot: { x: -1.55, z: -1.25, rotY: 0 },
-        goblets: { x: 1.75, z: -2.05, rotY: 0.3 },
+        goblets: { x: -3.05, z: -2.05, rotY: 0.3 },
         hat: { x: 4.5, z: 1.15, rotY: -0.6 },
         staff: { x: -5.75, z: -2.2 },
       },
@@ -114,9 +117,10 @@ export function computeLayout(aspect: number): StudyLayout {
       contact: { x: 1.75, z: -1.75, rotY: 0 },
     },
     postcard: { x: -1.6, y: 3.0, tilt: 0.07 },
+    torch: { x: 2.65, y: 2.7 },
     decor: {
       candles: { x: -0.4, z: -2.65, rotY: 0 },
-      skull: { x: -2.4, z: -2.35, rotY: 0.4 },
+      skull: { x: -2.4, z: -2.35, rotY: 0.3 },
       potions: { x: 2.7, z: -3.05, rotY: -0.2 },
       flute: { x: -0.1, z: -1.15, rotY: 0.1 },
       inkpot: { x: -2.65, z: -1.0, rotY: 0 },

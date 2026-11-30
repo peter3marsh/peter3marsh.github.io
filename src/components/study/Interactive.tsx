@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { PAPER, type Emblem, type ItemData } from './items';
 import { DESK_TOP, wallZAt, type StudyLayout } from './layout';
 import { framePoint, useSelectable, useStudy, type Pose } from './state';
-import { fitCover, makeGraphPaper } from './textures';
+import { fitCover } from './textures';
 import { useSurface } from './surfaces';
 
 const COVER_OPEN = -2.75;
@@ -159,7 +159,6 @@ function CoverHardware({ d, h }: { d: number; h: number }) {
 function CoverArt({ item }: { item: ItemData }) {
   const { fonts } = useStudy();
   const [, h, d] = item.size;
-  const graphPaper = useMemo(() => makeGraphPaper(), []);
   const title = (y: number, size: number, maxWidth = d * 0.72) => (
     <Text font={fonts.semibold} fontSize={size} maxWidth={maxWidth} textAlign="center" lineHeight={1.12} position={[0, y, 0.014]} anchorX="center" anchorY="middle" letterSpacing={0.03}>
       {item.title}
@@ -178,15 +177,8 @@ function CoverArt({ item }: { item: ItemData }) {
       )}
       {item.kind === 'notebook' && (
         <>
-          <Sigil item={item} r={d * 0.2} y={h * 0.16} />
-          <mesh position={[0, -h * 0.2, 0.004]}>
-            <planeGeometry args={[d * 0.6, h * 0.13]} />
-            <meshStandardMaterial map={graphPaper} roughness={0.95} />
-          </mesh>
-          <Text font={fonts.italic} fontSize={d * 0.09} position={[0, -h * 0.2, 0.008]} anchorX="center" anchorY="middle">
-            {item.title}
-            <meshStandardMaterial color="#1c2430" roughness={0.9} />
-          </Text>
+          <Sigil item={item} r={d * 0.2} y={h * 0.14} />
+          {title(-h * 0.2, d * 0.095)}
         </>
       )}
       {item.kind === 'album' && (
