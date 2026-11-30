@@ -1,13 +1,14 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import StudyPageLayout from '../layouts/StudyPageLayout.astro';
 ---
 
-<BaseLayout title="Page not found" description="The page you requested could not be found." pageClass="dark-page">
-  <section class="not-found">
-    <img src="/assets/img/404.gif" alt="404" />
-    <p class="eyebrow">404</p>
-    <h1>Page not found</h1>
-    <p>Sorry, that page doesn’t seem to exist.</p>
-    <a class="primary-button" href="/">Return home</a>
-  </section>
-</BaseLayout>
+<StudyPageLayout title="Page not found" description="The page you requested could not be found.">
+  <div class="lost">
+    <div class="lost-scrap">
+      <p class="lost-number" aria-hidden="true">404</p>
+      <h1>Page not found</h1>
+      <p>Sorry, that page doesn’t seem to exist.</p>
+      <a class="seal-button" href="/">Return home</a>
+    </div>
+  </div>
+</StudyPageLayout>

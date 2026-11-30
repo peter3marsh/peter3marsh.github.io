@@ -4,27 +4,17 @@ import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import StudyPageLayout from '../layouts/StudyPageLayout.astro';
 import Sigil from '../components/Sigil.astro';
+import { tomeFor } from '../data/tomes';
 
 export const getStaticPaths = (async () => {
   const posts = await getCollection('posts');
   return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post, posts } }));
 }) satisfies GetStaticPaths;
 
-// Each article is one of the objects on the study desk; its page borrows
-// that object's leather colour and gilt sigil.
-const TOMES: Record<string, { leather: string; emblem: 'star' | 'gear' | 'compass' | 'paw' | 'stamp' }> = {
-  'my-bio': { leather: '#2b4c7e', emblem: 'stamp' },
-  'education-work': { leather: '#7a2a30', emblem: 'star' },
-  'my-projects': { leather: '#2f5a46', emblem: 'gear' },
-  travel: { leather: '#6b4a2e', emblem: 'compass' },
-  'my-dog': { leather: '#8a6526', emblem: 'paw' },
-};
-const fallback = { leather: '#5a3a2a', emblem: 'star' as const };
-
 const { post, posts } = Astro.props;
 const { Content } = await render(post);
 const { title, subtitle, description, image, tags, date, slug } = post.data;
-const tome = TOMES[slug] ?? fallback;
+const tome = tomeFor(slug);
 const wordCount = (post.body || '').split(/\s+/).filter(Boolean).length;
 const readMinutes = Math.max(1, Math.ceil(wordCount / 220));
 const formattedDate = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -67,7 +57,7 @@ const others = posts
         <p>More from the desk</p>
         <ul>
           {others.map((item: typeof post) => {
-            const t = TOMES[item.data.slug] ?? fallback;
+            const t = tomeFor(item.data.slug);
             return (
               <li>
                 <a href={`/${item.data.slug}/`} style={`--leather: ${t.leather}`}>

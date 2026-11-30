@@ -4,7 +4,6 @@ import { useTexture } from '@react-three/drei';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import * as THREE from 'three';
 import { DESK_TOP, FLOOR_Y, type Spot, type StudyLayout } from './layout';
-import { Goblets } from './Models';
 import { CandleGroup } from './Candles';
 import { WallSconce } from './Sconce';
 import { WizardStaff } from './Staff';
@@ -219,7 +218,6 @@ export function Props({ layout }: { layout: StudyLayout }) {
   return (
     <group>
       <CandleGroup spot={decor.candles} compact={layout.compact} />
-      {decor.goblets && <Goblets spot={decor.goblets} />}
       <WallSconce layout={layout} />
       <Skull spot={decor.skull} />
       <Potions spot={decor.potions} />

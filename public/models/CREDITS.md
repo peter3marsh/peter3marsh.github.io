@@ -7,8 +7,7 @@ The rest are CC0 (public domain) from [Poly Haven](https://polyhaven.com),
 downloaded at 1K resolution and converted for the web (meshopt-compressed GLB,
 WebP textures). No attribution is required; this file is a courtesy record.
 
-Models (`public/models/`)
-- brass_goblets.glb: https://polyhaven.com/a/brass_goblets
+Models (`public/models/`): none from Poly Haven any more.
 
 Textures (`public/textures/`; diffuse, OpenGL normal, and ARM = AO/roughness/metal)
 - castle_wall_slates: https://polyhaven.com/a/castle_wall_slates

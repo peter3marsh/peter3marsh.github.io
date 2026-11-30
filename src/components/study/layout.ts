@@ -33,7 +33,6 @@ export interface StudyLayout {
     potions: Spot;
     flute: Spot;
     inkpot: Spot;
-    goblets: Spot | null;
     dagger: Spot | null;
     staff: { x: number; z: number } | null;
   };
@@ -89,7 +88,6 @@ export function computeLayout(aspect: number): StudyLayout {
         potions: { x: 4.4, z: -1.95, rotY: 0 },
         flute: { x: 0.55, z: -1.85, rotY: 0.05 },
         inkpot: { x: -3.05, z: -2.1, rotY: 0 },
-        goblets: null,
         dagger: { x: 4.3, z: 0.85, rotY: -1.15 },
         staff: { x: -5.75, z: -2.2 },
       },
@@ -126,7 +124,6 @@ export function computeLayout(aspect: number): StudyLayout {
       potions: { x: 2.45, z: -2.9, rotY: -0.2 },
       flute: { x: -0.3, z: -1.25, rotY: 0.1 },
       inkpot: { x: -2.65, z: -1.1, rotY: 0 },
-      goblets: null,
       dagger: null,
       staff: { x: -3.9, z: -2.9 },
     },
