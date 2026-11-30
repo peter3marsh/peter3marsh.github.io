@@ -1,30 +1,59 @@
 ---
 import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/eb-garamond/400-italic.css';
+import '@fontsource/eb-garamond/600.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
-import PostCard from '../components/PostCard.astro';
+import LibraryScene from '../components/library/LibraryScene';
+import { DESIGNS, type BookData } from '../components/library/books';
+import fontRegular from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff?url';
+import fontItalic from '@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.woff?url';
+import fontSemibold from '@fontsource/eb-garamond/files/eb-garamond-latin-600-normal.woff?url';
+import peter from '../assets/photos/peter-torii.jpg';
+import travel from '../assets/photos/travel-header-new-zealand.jpg';
+import carlos from '../assets/photos/carlos-header.jpg';
+import postcard from '../assets/photos/iceland-2.jpg';
 
-const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const featured = posts.find((post) => post.data.featured) || posts[0];
-const remaining = posts.filter((post) => post.id !== featured.id);
-const featuredDate = featured.data.date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }).replaceAll('/', '.');
+const covers: Record<string, ImageMetadata> = { peter, travel, carlos, postcard };
+const coverUrls: Record<string, string> = {};
+for (const [key, src] of Object.entries(covers)) {
+  coverUrls[key] = (await getImage({ src, width: 1024, format: 'webp', quality: 82 })).src;
+}
+
+const posts = await getCollection('posts');
+const pages: Record<string, { title: string; subtitle: string; spine?: string }> = {
+  myCV: { title: 'My CV', subtitle: 'Education, engineering experience, projects, and technical skills.' },
+  contact: { title: 'Contact', subtitle: 'Have a project, opportunity, or interesting idea? I’d be glad to hear from you.' },
+};
+for (const post of posts) {
+  pages[post.data.slug] = { title: post.data.title, subtitle: post.data.subtitle };
+}
+
+const books: BookData[] = DESIGNS.filter((design) => pages[design.id]).map((design) => ({
+  ...design,
+  href: `/${design.id}/`,
+  title: pages[design.id].title,
+  spine: pages[design.id].spine ?? pages[design.id].title,
+  subtitle: pages[design.id].subtitle,
+  coverUrl: design.kind === 'postcard' ? coverUrls.postcard : design.coverImage ? coverUrls[design.coverImage] : undefined,
+}));
 ---
 
-<BaseLayout pageClass="home-page" hideFooter={false} image={featured.data.image}>
-  <section class="home-hero" style={`--hero-image: url("${featured.data.image}")`}>
-    <div class="home-hero-pattern"></div>
-    <div class="home-hero-gradient"></div>
-    <div class="home-hero-copy">
-      <time datetime={featured.data.date.toISOString()}>{featuredDate}</time>
-      <h1>{featured.data.title}</h1>
-      <p>{featured.data.subtitle}</p>
-      <a class="hero-button" href={`/${featured.data.slug}/`}>
-        <Icon name="book" size={25} />
-        <span>Read More About Me</span>
-      </a>
-    </div>
-  </section>
-  <section class="post-grid" aria-label="More about Peter">
-    {remaining.map((post) => <PostCard post={post} />)}
-  </section>
+<BaseLayout pageClass="library-page" hideFooter>
+  <h1 class="sr-only">Peter Marsh</h1>
+  <nav class="shelf-index" aria-label="Pages on this site">
+    <p class="shelf-index-intro">Pick a book.</p>
+    <ul>
+      {books.map((book) => (
+        <li>
+          <a href={book.href} data-book-link={book.id} style={`--cloth: ${book.cloth}; --ink: ${book.ink}`}>
+            <strong>{book.title}</strong>
+            {book.subtitle && <span>{book.subtitle}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <LibraryScene client:only="react" books={books} fonts={{ regular: fontRegular, italic: fontItalic, semibold: fontSemibold }} />
 </BaseLayout>

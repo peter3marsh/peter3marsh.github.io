@@ -215,3 +215,37 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* ---------- Library home ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.library-page { background: #1a2f2b; color: #f1ebdf; }
+.library-page main { min-height: 100svh; }
+
+/* Without WebGL (or before JS runs) the shelf is a plain list of spines. */
+.shelf-index { width: min(760px, 100% - 32px); margin: 0 auto; padding: calc(var(--header-height) + 40px) 0 60px; font-family: 'EB Garamond', Georgia, serif; }
+.shelf-index-intro { margin: 0 0 18px; color: #c9bfae; font-size: 20px; font-style: italic; }
+.shelf-index ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.shelf-index a { display: grid; gap: 4px; padding: 16px 20px; color: var(--ink); text-decoration: none; background: var(--cloth); border-left: 6px solid color-mix(in srgb, var(--cloth) 70%, black); border-radius: 3px 8px 8px 3px; }
+.shelf-index a strong { font-size: 24px; font-weight: 600; }
+.shelf-index a span { opacity: .82; font-size: 17px; }
+.shelf-index a:focus-visible { outline: 3px solid #ffd7a3; outline-offset: 3px; }
+
+/* With WebGL the list stays in the DOM for keyboards and screen readers. */
+.library-3d .shelf-index { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; margin: -1px; }
+.library-canvas { position: fixed; inset: 0; opacity: 0; transition: opacity .9s ease; }
+.library-canvas.is-ready { opacity: 1; }
+.library-canvas canvas { touch-action: manipulation; }
+
+.library-caption { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 5; display: grid; gap: 4px; width: min(560px, calc(100% - 32px)); margin: 0; text-align: center; font-family: 'EB Garamond', Georgia, serif; color: #f1ebdf; pointer-events: none; opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s ease, transform .25s cubic-bezier(.23, 1, .32, 1); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+.library-caption.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.library-caption strong { font-size: 26px; font-weight: 600; }
+.library-caption span { color: #d6cbb8; font-size: 18px; line-height: 1.35; }
+
+.library-veil { position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: 0; transition: opacity .38s ease; }
+.library-veil.is-covering, .library-veil.is-lifting { opacity: 1; transition-duration: .38s; }
+.library-veil.is-lifting { transition: none; }
+.library-veil.is-clear { transition-duration: .7s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .library-canvas, .library-caption, .library-veil { transition-duration: .01s; }
+}

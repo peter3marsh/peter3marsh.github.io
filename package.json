@@ -10,11 +10,22 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "latest",
-    "astro": "latest"
+    "@fontsource/eb-garamond": "^5.3.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "astro": "latest",
+    "maath": "^0.10.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "latest",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "typescript": "latest"
   },
   "engines": {
