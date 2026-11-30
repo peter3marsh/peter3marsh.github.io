@@ -5,24 +5,23 @@ import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/400-italic.css';
 import '@fontsource/eb-garamond/600.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LibraryScene from '../components/library/LibraryScene';
-import { DESIGNS, type BookData } from '../components/library/books';
+import StudyScene from '../components/study/StudyScene';
+import { DESIGNS, type ItemData } from '../components/study/items';
 import fontRegular from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff?url';
 import fontItalic from '@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.woff?url';
 import fontSemibold from '@fontsource/eb-garamond/files/eb-garamond-latin-600-normal.woff?url';
 import peter from '../assets/photos/peter-torii.jpg';
 import travel from '../assets/photos/travel-header-new-zealand.jpg';
 import carlos from '../assets/photos/carlos-header.jpg';
-import postcard from '../assets/photos/iceland-2.jpg';
 
-const covers: Record<string, ImageMetadata> = { peter, travel, carlos, postcard };
+const covers: Record<string, ImageMetadata> = { peter, travel, carlos };
 const coverUrls: Record<string, string> = {};
 for (const [key, src] of Object.entries(covers)) {
   coverUrls[key] = (await getImage({ src, width: 1024, format: 'webp', quality: 82 })).src;
 }
 
 const posts = await getCollection('posts');
-const pages: Record<string, { title: string; subtitle: string; spine?: string }> = {
+const pages: Record<string, { title: string; subtitle: string }> = {
   myCV: { title: 'My CV', subtitle: 'Education, engineering experience, projects, and technical skills.' },
   contact: { title: 'Contact', subtitle: 'Have a project, opportunity, or interesting idea? I’d be glad to hear from you.' },
 };
@@ -30,30 +29,51 @@ for (const post of posts) {
   pages[post.data.slug] = { title: post.data.title, subtitle: post.data.subtitle };
 }
 
-const books: BookData[] = DESIGNS.filter((design) => pages[design.id]).map((design) => ({
+const items: ItemData[] = DESIGNS.filter((design) => pages[design.id]).map((design) => ({
   ...design,
   href: `/${design.id}/`,
   title: pages[design.id].title,
-  spine: pages[design.id].spine ?? pages[design.id].title,
   subtitle: pages[design.id].subtitle,
-  coverUrl: design.kind === 'postcard' ? coverUrls.postcard : design.coverImage ? coverUrls[design.coverImage] : undefined,
+  coverUrl: design.coverImage ? coverUrls[design.coverImage] : undefined,
 }));
 ---
 
-<BaseLayout pageClass="library-page" hideFooter>
+<BaseLayout pageClass="study-page" hideFooter>
   <h1 class="sr-only">Peter Marsh</h1>
-  <nav class="shelf-index" aria-label="Pages on this site">
-    <p class="shelf-index-intro">Pick a book.</p>
+  <nav class="study-index" id="pages" aria-label="Pages on this site">
+    <div class="study-index-head">
+      <p class="study-index-intro">Everything on the desk, as a list.</p>
+      <button type="button" class="study-index-close" data-plain-list-close>Back to the study</button>
+    </div>
     <ul>
-      {books.map((book) => (
+      {items.map((item) => (
         <li>
-          <a href={book.href} data-book-link={book.id} style={`--cloth: ${book.cloth}; --ink: ${book.ink}`}>
-            <strong>{book.title}</strong>
-            {book.subtitle && <span>{book.subtitle}</span>}
+          <a href={item.href} data-study-link={item.id}>
+            <strong>{item.title}</strong>
+            {item.subtitle && <span>{item.subtitle}</span>}
           </a>
         </li>
       ))}
     </ul>
   </nav>
-  <LibraryScene client:only="react" books={books} fonts={{ regular: fontRegular, italic: fontItalic, semibold: fontSemibold }} />
+  <button type="button" class="plain-list-toggle" data-plain-list-open>Plain list</button>
+  <StudyScene client:only="react" items={items} fonts={{ regular: fontRegular, italic: fontItalic, semibold: fontSemibold }} />
+  <script>
+    const root = document.documentElement;
+    const open = document.querySelector<HTMLButtonElement>('[data-plain-list-open]');
+    const close = document.querySelector<HTMLButtonElement>('[data-plain-list-close]');
+    const list = document.querySelector<HTMLElement>('.study-index');
+    open?.addEventListener('click', () => {
+      root.classList.add('show-plain-list');
+      list?.querySelector('a')?.focus();
+    });
+    const hide = () => {
+      root.classList.remove('show-plain-list');
+      open?.focus();
+    };
+    close?.addEventListener('click', hide);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('show-plain-list')) hide();
+    });
+  </script>
 </BaseLayout>
