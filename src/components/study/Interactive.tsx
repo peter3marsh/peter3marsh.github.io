@@ -499,11 +499,17 @@ export function Scroll({ item, layout, aspect }: { item: ItemData; layout: Study
           <cylinderGeometry args={[r, r, len, 32]} />
           <meshStandardMaterial ref={parchment} color={item.cloth} roughness={0.9} emissive="#ffcf8a" emissiveIntensity={0} />
         </mesh>
-        {/* the loose outer edge of the sheet */}
-        <mesh position={[r * 0.75, 0, r * 0.6]} rotation={[0, 0.9, 0]}>
-          <boxGeometry args={[0.012, len * 0.98, r * 0.9]} />
-          <meshStandardMaterial color="#efe4c8" roughness={0.9} />
-        </mesh>
+        {/* the last turn of the sheet, hugging the roll and stopping either
+            side of the ribbon so it never pokes through it */}
+        {[-1, 1].map((side) => {
+          const segment = (len * 0.98) / 2 - 0.085;
+          return (
+            <mesh key={side} position={[0, side * (0.085 + segment / 2), 0]}>
+              <cylinderGeometry args={[r + 0.005, r + 0.005, segment, 32, 1, true, 0.2, 1.1]} />
+              <meshStandardMaterial color="#efe4c8" roughness={0.9} side={THREE.DoubleSide} />
+            </mesh>
+          );
+        })}
         {[-1, 1].map((s) => (
           <group key={s} position={[0, s * (len / 2 + 0.08), 0]}>
             <mesh>
@@ -518,10 +524,10 @@ export function Scroll({ item, layout, aspect }: { item: ItemData; layout: Study
         ))}
         {/* ribbon and wax seal */}
         <mesh>
-          <cylinderGeometry args={[r + 0.012, r + 0.012, 0.12, 32]} />
+          <cylinderGeometry args={[r + 0.016, r + 0.016, 0.12, 32]} />
           <meshStandardMaterial color={item.ink} roughness={0.7} />
         </mesh>
-        <mesh position={[0, 0, r + 0.03]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0, r + 0.035]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.12, 0.13, 0.05, 20]} />
           <meshStandardMaterial color="#9b1f1f" roughness={0.45} />
         </mesh>
