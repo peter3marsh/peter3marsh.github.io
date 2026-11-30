@@ -74,7 +74,11 @@ function SceneContent({ items }: { items: ItemData[] }) {
       <Room layout={layout} />
       <Props layout={layout} />
       {items.map((item) => {
-        if (BOOK_KINDS.includes(item.kind)) return <Book key={item.id} item={item} layout={layout} aspect={aspect} />;
+        if (BOOK_KINDS.includes(item.kind)) {
+          const below = layout.spots[item.id]?.on;
+          const stackHeight = below ? (items.find((i) => i.id === below)?.size[0] ?? 0) : (layout.spots[item.id]?.y ?? 0);
+          return <Book key={item.id} item={item} layout={layout} aspect={aspect} stackHeight={stackHeight} />;
+        }
         if (item.kind === 'postcard') return <Postcard key={item.id} item={item} layout={layout} aspect={aspect} />;
         if (item.kind === 'scroll') return <Scroll key={item.id} item={item} layout={layout} aspect={aspect} />;
         if (item.kind === 'crystal') return <CrystalBall key={item.id} item={item} layout={layout} aspect={aspect} />;

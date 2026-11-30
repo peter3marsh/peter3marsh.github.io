@@ -5,8 +5,12 @@ export interface Spot {
   x: number;
   z: number;
   rotY: number;
-  /** Height above the desktop (e.g. for stacked books). */
+  /** Height above the desktop. */
   y?: number;
+  /** Id of the book this one is stacked on; its thickness sets the height. */
+  on?: string;
+  /** Another book is stacked on this one, so it slides out rather than lifting. */
+  under?: boolean;
 }
 
 export interface StudyLayout {
@@ -27,6 +31,7 @@ export interface StudyLayout {
     potions: Spot;
     flute: Spot;
     inkpot: Spot;
+    goblets: Spot | null;
     hat: Spot | null;
     staff: { x: number; z: number } | null;
   };
@@ -65,20 +70,21 @@ export function computeLayout(aspect: number): StudyLayout {
       wallZ: -3.6,
       window: { x: 0.5, bottom: 0.9, width: 2.8, height: 3.7 },
       spots: {
-        'education-work': { x: -2.15, z: 0.5, rotY: 0.16 },
-        'my-projects': { x: -2.03, z: 0.43, rotY: -0.07, y: 0.78 },
+        'education-work': { x: -2.15, z: 0.5, rotY: 0.16, under: true },
+        'my-projects': { x: -2.03, z: 0.43, rotY: -0.07, on: 'education-work' },
         travel: { x: 0.4, z: 0.6, rotY: -0.1 },
-        'my-dog': { x: 2.7, z: 1.1, rotY: 0.42 },
+        'my-dog': { x: 3.0, z: 1.15, rotY: 0.42 },
         myCV: { x: -4.25, z: 1.4, rotY: 0.55 },
         contact: { x: 3.2, z: -1.15, rotY: 0 },
       },
       postcard: { x: -3.3, y: 3.2, tilt: 0.07 },
       decor: {
-        candles: { x: -0.55, z: -1.85, rotY: 0 },
+        candles: { x: -0.4, z: -2.05, rotY: 0 },
         skull: { x: -4.35, z: -1.55, rotY: 0.55 },
         potions: { x: 4.35, z: -1.75, rotY: -0.25 },
         flute: { x: 1.05, z: -1.2, rotY: 0.12 },
         inkpot: { x: -1.55, z: -1.25, rotY: 0 },
+        goblets: { x: 1.75, z: -2.05, rotY: 0.3 },
         hat: { x: 4.5, z: 1.15, rotY: -0.6 },
         staff: { x: -5.75, z: -2.2 },
       },
@@ -100,10 +106,10 @@ export function computeLayout(aspect: number): StudyLayout {
     wallZ: -3.9,
     window: { x: 0.6, bottom: 1.2, width: 2.6, height: 3.8 },
     spots: {
-      'education-work': { x: -1.45, z: 0.75, rotY: 0.12 },
-      'my-projects': { x: -1.35, z: 0.7, rotY: -0.08, y: 0.78 },
-      travel: { x: 1.55, z: 0.85, rotY: -0.16 },
-      'my-dog': { x: 1.4, z: 2.35, rotY: 0.35 },
+      'education-work': { x: -1.45, z: 0.75, rotY: 0.12, under: true },
+      'my-projects': { x: -1.35, z: 0.7, rotY: -0.08, on: 'education-work' },
+      travel: { x: 1.55, z: 0.85, rotY: -0.16, under: true },
+      'my-dog': { x: 1.6, z: 0.95, rotY: 0.22, on: 'travel' },
       myCV: { x: -1.6, z: 2.55, rotY: 0.35 },
       contact: { x: 1.75, z: -1.75, rotY: 0 },
     },
@@ -114,6 +120,7 @@ export function computeLayout(aspect: number): StudyLayout {
       potions: { x: 2.7, z: -3.05, rotY: -0.2 },
       flute: { x: -0.1, z: -1.15, rotY: 0.1 },
       inkpot: { x: -2.65, z: -1.0, rotY: 0 },
+      goblets: null,
       hat: null,
       staff: { x: -3.9, z: -2.9 },
     },

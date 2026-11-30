@@ -2,6 +2,8 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DESK_TOP, FLOOR_Y, type Spot, type StudyLayout } from './layout';
+import { Candelabra, Goblets, SillLantern } from './Models';
+import { useSurface } from './surfaces';
 
 /* Decor only: nothing here is a link, so nothing here reacts to the pointer. */
 
@@ -61,73 +63,112 @@ function Candle({ height, radius = 0.11, seed, light = true }: { height: number;
   );
 }
 
-function CandleCluster({ spot }: { spot: Spot }) {
-  return (
-    <group {...at(spot)}>
-      <mesh position={[0, 0.03, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[0.55, 0.6, 0.06, 32]} />
-        {BRASS}
-      </mesh>
-      <group position={[-0.2, 0.06, 0.05]}>
-        <Candle height={1.2} seed={1} />
-      </group>
-      <group position={[0.2, 0.06, -0.12]}>
-        <Candle height={0.8} seed={2.3} light={false} />
-      </group>
-      <group position={[0.12, 0.06, 0.25]}>
-        <Candle height={0.5} radius={0.09} seed={4.1} light={false} />
-      </group>
-    </group>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Skull, with a candle stuck on top                                   */
 /* ------------------------------------------------------------------ */
 
+/**
+ * A single sculpted cranium: a dense sphere pushed and pulled into shape,
+ * with real recesses for the eye sockets and nasal cavity.
+ */
+function useCranium() {
+  return useMemo(() => {
+    const geo = new THREE.SphereGeometry(1, 96, 72);
+    const pos = geo.attributes.position;
+    const v = new THREE.Vector3();
+    const n = new THREE.Vector3();
+    const smooth = (e0: number, e1: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+    const dent = (p: THREE.Vector3, cx: number, cy: number, cz: number, radius: number, depth: number) => {
+      const d = Math.hypot(p.x - cx, p.y - cy, p.z - cz);
+      return d < radius ? depth * Math.pow(1 - d / radius, 2) : 0;
+    };
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      n.copy(v);
+      // Recesses and ridges, measured on the unit sphere (+z is the face).
+      let push = 0;
+      push -= dent(n, 0.34, -0.1, 0.9, 0.3, 0.22) + dent(n, -0.34, -0.1, 0.9, 0.3, 0.22);
+      push -= dent(n, 0, -0.42, 0.92, 0.14, 0.16);
+      push += dent(n, 0.3, 0.12, 0.92, 0.22, 0.04) + dent(n, -0.3, 0.12, 0.92, 0.22, 0.04);
+      push += dent(n, 0.58, -0.36, 0.68, 0.22, 0.05) + dent(n, -0.58, -0.36, 0.68, 0.22, 0.05);
+      v.addScaledVector(n, push);
+      // Longer front to back, narrower at the temples, tapering into the upper jaw.
+      v.x *= 0.82 * (1 - 0.06 * smooth(0.55, 0.85, Math.abs(n.x)) * (1 - Math.abs(n.y)));
+      v.y *= 0.9;
+      v.z *= 1.06;
+      const face = smooth(-0.15, -0.85, n.y) * smooth(-0.2, 0.6, n.z);
+      v.x *= 1 - 0.24 * face;
+      v.z += 0.06 * face;
+      // A flat underside, where the skull would rest on the spine.
+      if (v.y < -0.66) v.y = -0.66 + (v.y + 0.66) * 0.15;
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }, []);
+}
+
+function useJaw() {
+  return useMemo(() => {
+    // A horseshoe of bone following the line of the teeth.
+    const curve = new THREE.EllipseCurve(0, 0, 0.36, 0.42, Math.PI * 1.08, Math.PI * 1.92, false, 0);
+    const pts = curve.getPoints(32).map((p) => new THREE.Vector3(p.x, 0, -p.y));
+    const path = new THREE.CatmullRomCurve3(pts);
+    return new THREE.TubeGeometry(path, 48, 0.075, 12, false);
+  }, []);
+}
+
 function Skull({ spot }: { spot: Spot }) {
-  const bone = <meshStandardMaterial color="#e3d6b8" roughness={0.75} />;
-  const hollow = <meshStandardMaterial color="#120c08" roughness={1} />;
+  const cranium = useCranium();
+  const jaw = useJaw();
+  const boneProps = { color: '#e6d8b8', roughness: 0.68 } as const;
+  const hollow = <meshStandardMaterial color="#140d08" roughness={1} />;
+  const teeth = (y: number, z0: number, count: number, r: number) =>
+    Array.from({ length: count }, (_, i) => {
+      const a = Math.PI * 1.18 + (i / (count - 1)) * Math.PI * 0.64;
+      return (
+        <mesh key={`${y}-${i}`} position={[Math.cos(a) * r, y, z0 - Math.sin(a) * r * 1.1]} rotation={[0, -a - Math.PI / 2, 0]}>
+          <capsuleGeometry args={[0.022, 0.04, 3, 8]} />
+          <meshStandardMaterial color="#efe5cc" roughness={0.55} />
+        </mesh>
+      );
+    });
   return (
     <group {...at(spot)}>
-      <group position={[0, 0.5, 0]} scale={1.05}>
-        {/* cranium */}
-        <mesh position={[0, 0.12, -0.05]} scale={[1, 0.92, 1.12]} castShadow>
-          <sphereGeometry args={[0.42, 32, 24]} />
-          {bone}
+      <group position={[0, 0.58, 0]} scale={0.56}>
+        <mesh geometry={cranium} castShadow receiveShadow>
+          <meshStandardMaterial {...boneProps} />
         </mesh>
-        {/* face and cheekbones */}
-        <mesh position={[0, -0.12, 0.17]} scale={[0.86, 0.72, 0.7]} castShadow>
-          <sphereGeometry args={[0.36, 28, 20]} />
-          {bone}
-        </mesh>
+        {/* the dark depths behind the sockets and nose */}
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.15, -0.04, 0.38]} scale={[1, 0.85, 0.6]}>
-            <sphereGeometry args={[0.095, 16, 12]} />
+          <mesh key={s} position={[s * 0.26, -0.09, 0.62]} scale={[1, 0.9, 0.55]}>
+            <sphereGeometry args={[0.2, 16, 12]} />
             {hollow}
           </mesh>
         ))}
-        <mesh position={[0, -0.17, 0.42]} rotation={[0.3, 0, Math.PI]} scale={[1, 1, 0.6]}>
-          <coneGeometry args={[0.045, 0.1, 3]} />
+        <mesh position={[0, -0.36, 0.78]} scale={[0.7, 1, 0.5]}>
+          <sphereGeometry args={[0.1, 12, 10]} />
           {hollow}
         </mesh>
-        {/* jaw and teeth */}
-        <mesh position={[0, -0.36, 0.16]} scale={[0.72, 0.36, 0.62]} castShadow>
-          <sphereGeometry args={[0.34, 24, 16]} />
-          {bone}
-        </mesh>
-        {Array.from({ length: 6 }, (_, i) => (
-          <mesh key={i} position={[(i - 2.5) * 0.045, -0.29, 0.36 - Math.abs(i - 2.5) * 0.012]}>
-            <boxGeometry args={[0.036, 0.06, 0.03]} />
-            <meshStandardMaterial color="#f0e6cf" roughness={0.6} />
+        {teeth(-0.6, 0.42, 10, 0.3)}
+        <group position={[0, -0.78, 0.32]}>
+          <mesh geometry={jaw} castShadow>
+            <meshStandardMaterial {...boneProps} />
           </mesh>
-        ))}
-        <mesh position={[0, -0.31, 0.35]}>
-          <boxGeometry args={[0.28, 0.008, 0.04]} />
-          {hollow}
-        </mesh>
+          {teeth(0.1, 0.1, 10, 0.29)}
+          {/* the jaw's back hinges, rising towards the temples */}
+          {[-1, 1].map((s) => (
+            <mesh key={s} position={[s * 0.36, 0.2, -0.3]} rotation={[0.25, 0, s * -0.1]} castShadow>
+              <capsuleGeometry args={[0.07, 0.32, 4, 10]} />
+              <meshStandardMaterial {...boneProps} />
+            </mesh>
+          ))}
+        </group>
       </group>
-      <group position={[0.02, 1.0, -0.06]} rotation={[0.08, 0, -0.06]}>
+      <group position={[0.02, 1.08, -0.06]} rotation={[0.08, 0, -0.06]}>
         <Candle height={0.45} radius={0.085} seed={7.7} />
       </group>
     </group>
@@ -163,6 +204,17 @@ function Bottle({ profile, liquid, fill, seed }: { profile: [number, number][]; 
     if (liquidMat.current) liquidMat.current.emissiveIntensity = 0.8 + 0.25 * Math.sin(state.clock.elapsedTime * 1.3 + seed);
   });
   const neckR = profile[profile.length - 2][0];
+  // Find the widest straight stretch of the body for the label.
+  const label = useMemo(() => {
+    let best = { y: height * 0.3, r: profile[1][0], h: height * 0.2 };
+    for (let k = 1; k < profile.length - 1; k++) {
+      const [x0, y0] = profile[k];
+      const [x1, y1] = profile[k + 1];
+      if (Math.abs(x1 - x0) < 0.02 && y1 - y0 > 0.15) best = { y: (y0 + y1) / 2, r: Math.max(x0, x1) + 0.004, h: Math.min(0.28, (y1 - y0) * 0.6) };
+    }
+    return best;
+  }, [profile, height]);
+  const waxColor = ['#8c1c1c', '#1f3d6b', '#2f5a2a', '#6b3a8c'][Math.round(seed / 1.7) % 4];
   return (
     <group>
       <mesh geometry={liquidGeo}>
@@ -174,6 +226,29 @@ function Bottle({ profile, liquid, fill, seed }: { profile: [number, number][]; 
       <mesh position={[0, height + 0.03, 0]}>
         <cylinderGeometry args={[neckR * 1.05, neckR * 0.9, 0.12, 12]} />
         <meshStandardMaterial color="#8a6440" roughness={0.9} />
+      </mesh>
+      {/* wax seal over the cork, with a drip */}
+      <mesh position={[0, height + 0.1, 0]} scale={[1, 0.45, 1]}>
+        <sphereGeometry args={[neckR * 1.25, 16, 10]} />
+        <meshStandardMaterial color={waxColor} roughness={0.35} />
+      </mesh>
+      <mesh position={[neckR * 0.95, height + 0.02, 0.01]}>
+        <capsuleGeometry args={[neckR * 0.25, 0.08, 4, 8]} />
+        <meshStandardMaterial color={waxColor} roughness={0.35} />
+      </mesh>
+      {/* twine round the neck */}
+      <mesh position={[0, height - 0.06, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[neckR * 1.05, 0.012, 6, 24]} />
+        <meshStandardMaterial color="#b49b6c" roughness={0.95} />
+      </mesh>
+      {/* a parchment label wrapped part way round the body */}
+      <mesh position={[0, label.y, 0]} rotation={[0, seed, 0]}>
+        <cylinderGeometry args={[label.r, label.r, label.h, 32, 1, true, -0.9, 1.8]} />
+        <meshStandardMaterial color="#e3d3a8" roughness={0.9} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[0, label.y, 0]} rotation={[0, seed, 0]}>
+        <cylinderGeometry args={[label.r + 0.002, label.r + 0.002, label.h * 0.12, 32, 1, true, -0.7, 1.4]} />
+        <meshStandardMaterial color="#5a2a1c" roughness={0.9} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
@@ -286,7 +361,9 @@ function WizardHat({ spot }: { spot: Spot }) {
     geo.computeVertexNormals();
     return geo;
   }, []);
-  const felt = <meshStandardMaterial color="#2d2a6e" roughness={0.9} />;
+  // Borrow the leather scan's relief, softened, for a brushed-felt surface.
+  const fabric = useSurface('brown_leather', [3, 3], { color: false });
+  const felt = <meshStandardMaterial color="#34307a" roughness={0.95} normalMap={fabric.normalMap} normalScale={new THREE.Vector2(0.6, 0.6)} aoMap={fabric.aoMap} />;
   return (
     <group {...at(spot)}>
       <mesh position={[0, 0.03, 0]} castShadow receiveShadow>
@@ -350,7 +427,9 @@ export function Props({ layout }: { layout: StudyLayout }) {
   const { decor } = layout;
   return (
     <group>
-      <CandleCluster spot={decor.candles} />
+      <Candelabra spot={decor.candles} scale={layout.compact ? 2.8 : 3.4} />
+      {decor.goblets && <Goblets spot={decor.goblets} />}
+      <SillLantern layout={layout} />
       <Skull spot={decor.skull} />
       <Potions spot={decor.potions} />
       <Flute spot={decor.flute} />

@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DESK_TOP, FLOOR_Y, TOWER_RADIUS, wallZAt, type StudyLayout } from './layout';
-import { makeStone, makeWood } from './textures';
+import { useSurface } from './surfaces';
 
 
 /* ------------------------------------------------------------------ */
@@ -95,11 +95,7 @@ function TowerWindow({ layout }: { layout: StudyLayout }) {
     outer.holes.push(holePath);
     return new THREE.ExtrudeGeometry(outer, { depth: 0.5, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 32 });
   }, [width, height]);
-  const stone = useMemo(() => {
-    const t = makeStone();
-    t.repeat.set(0.6, 0.6);
-    return t;
-  }, []);
+  const stone = useSurface('castle_wall_slates', [0.35, 0.35]);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -114,14 +110,16 @@ function TowerWindow({ layout }: { layout: StudyLayout }) {
     if (material.current) material.current.uniforms.uTime.value = state.clock.elapsedTime;
   });
 
-  const z = wallZAt(layout, x) + 0.04;
+  // The wall curves forward, so sit the window where the wall meets the
+  // outside edge of its frame; otherwise the stone overhangs the sides.
+  const z = wallZAt(layout, Math.abs(x) + width / 2 + 0.5) + 0.05;
   return (
     <group position={[x, bottom, z]}>
       <mesh geometry={glass}>
         <shaderMaterial ref={material} vertexShader={skyVertex} fragmentShader={skyFragment} uniforms={uniforms} toneMapped={false} />
       </mesh>
       <mesh geometry={frame} position={[0, -0.175, -0.1]} castShadow receiveShadow>
-        <meshStandardMaterial map={stone} color="#8d8a96" roughness={0.95} />
+        <meshStandardMaterial {...stone} color="#b8b2c0" />
       </mesh>
       {/* leading between the panes */}
       <mesh position={[0, height / 2, 0.06]}>
@@ -137,7 +135,7 @@ function TowerWindow({ layout }: { layout: StudyLayout }) {
       {/* sill */}
       <mesh position={[0, -0.25, 0.25]} castShadow receiveShadow>
         <boxGeometry args={[width + 1.0, 0.18, 0.8]} />
-        <meshStandardMaterial map={stone} color="#9a96a3" roughness={0.9} />
+        <meshStandardMaterial {...stone} color="#c2bcc8" />
       </mesh>
     </group>
   );
@@ -148,30 +146,26 @@ function TowerWindow({ layout }: { layout: StudyLayout }) {
 /* ------------------------------------------------------------------ */
 
 function Desk({ layout }: { layout: StudyLayout }) {
-  const wood = useMemo(() => {
-    const t = makeWood('#5b3a22', '#2a160b');
-    t.repeat.set(1.4, 2);
-    return t;
-  }, []);
-  const legWood = useMemo(() => makeWood('#3f2716', '#1c0f06', true), []);
+  const top = useSurface('wood_table_worn', [1.6, 0.75]);
+  const legWood = useSurface('wood_table_worn', [0.2, 1], { rotate: true });
   const { width, depth, centerZ } = layout.desk;
   const legH = DESK_TOP - FLOOR_Y;
   return (
     <group>
       <mesh position={[0, DESK_TOP - 0.14, centerZ]} castShadow receiveShadow>
         <boxGeometry args={[width, 0.28, depth]} />
-        <meshStandardMaterial map={wood} roughness={0.6} />
+        <meshStandardMaterial {...top} color="#d9c2a8" />
       </mesh>
       {/* front apron with a drawer line */}
       <mesh position={[0, DESK_TOP - 0.55, centerZ + depth / 2 - 0.1]} receiveShadow>
         <boxGeometry args={[width - 0.3, 0.55, 0.12]} />
-        <meshStandardMaterial map={legWood} roughness={0.7} />
+        <meshStandardMaterial {...legWood} color="#8a6a50" />
       </mesh>
       {[-1, 1].flatMap((sx) =>
         [-1, 1].map((sz) => (
           <mesh key={`${sx}${sz}`} position={[sx * (width / 2 - 0.3), FLOOR_Y + legH / 2, centerZ + sz * (depth / 2 - 0.3)]} castShadow>
             <boxGeometry args={[0.32, legH, 0.32]} />
-            <meshStandardMaterial map={legWood} roughness={0.7} />
+            <meshStandardMaterial {...legWood} color="#8a6a50" />
           </mesh>
         )),
       )}
@@ -180,16 +174,9 @@ function Desk({ layout }: { layout: StudyLayout }) {
 }
 
 export function Room({ layout }: { layout: StudyLayout }) {
-  const stone = useMemo(() => {
-    const t = makeStone();
-    t.repeat.set(26, 5);
-    return t;
-  }, []);
-  const planks = useMemo(() => {
-    const t = makeWood('#2f1d10', '#120904');
-    t.repeat.set(4, 8);
-    return t;
-  }, []);
+  // The tower is 22 units tall and ~100 around; one tile covers ~11 units.
+  const stone = useSurface('castle_wall_slates', [9, 2]);
+  const planks = useSurface('dark_wooden_planks', [5, 5]);
   const wallCenterZ = layout.wallZ + TOWER_RADIUS;
 
   return (
@@ -197,11 +184,11 @@ export function Room({ layout }: { layout: StudyLayout }) {
       {/* the tower's round stone wall, seen from inside */}
       <mesh position={[0, 4, wallCenterZ]} receiveShadow>
         <cylinderGeometry args={[TOWER_RADIUS, TOWER_RADIUS, 22, 96, 1, true]} />
-        <meshStandardMaterial map={stone} color="#a29fb0" roughness={0.95} side={THREE.BackSide} />
+        <meshStandardMaterial {...stone} color="#8a8598" side={THREE.BackSide} />
       </mesh>
       <mesh position={[0, FLOOR_Y, wallCenterZ]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[TOWER_RADIUS, 64]} />
-        <meshStandardMaterial map={planks} roughness={0.85} />
+        <meshStandardMaterial {...planks} />
       </mesh>
       <TowerWindow layout={layout} />
       <Desk layout={layout} />

@@ -52,8 +52,9 @@ interface SelectableOptions {
   present: Pose;
   /** Offset and rotation while hovered. */
   hover: Pose;
-  /** Where the object goes for the first beat after it is chosen. */
+  /** Where the object goes for the first beat after it is chosen, and passes back through on return. */
   lift?: Pose;
+  liftTime?: number;
 }
 
 /**
@@ -84,7 +85,7 @@ export function useSelectable(ref: React.RefObject<THREE.Object3D | null>, opts:
 
     if (lib.selected === opts.id) {
       const e = now - lib.selectedAt;
-      if (e < 0.3 && opts.lift) {
+      if (e < (opts.liftTime ?? 0.3) && opts.lift) {
         target.position.copy(opts.lift.position);
         target.rotation.copy(opts.lift.rotation);
         smooth = 0.12;
@@ -96,6 +97,10 @@ export function useSelectable(ref: React.RefObject<THREE.Object3D | null>, opts:
     } else if (lib.returning === opts.id && now - lib.returnAt < 0.55) {
       target.position.copy(opts.present.position);
       target.rotation.copy(opts.present.rotation);
+    } else if (lib.returning === opts.id && opts.lift && now - lib.returnAt < 0.55 + (opts.liftTime ?? 0.3) + 0.35) {
+      target.position.copy(opts.lift.position);
+      target.rotation.copy(opts.lift.rotation);
+      smooth = 0.16;
     } else if (lib.hovered === opts.id && !lib.selected) {
       target.position.copy(opts.hover.position);
       target.rotation.copy(opts.hover.rotation);
